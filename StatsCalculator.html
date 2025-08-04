@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calculadora de Atributos con Raza y Bonus Racial</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 700px; margin: 2rem auto; padding: 1rem; background: #f4f4f4; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; background: white; }
+  th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: center; }
+  th { background-color: #eee; }
+  input[type=number] { width: 50px; padding: 0.2rem; font-size: 1rem; text-align: center; }
+  select { font-size: 1rem; padding: 0.2rem; margin-top: 0.5rem; }
+  .total { font-weight: bold; font-size: 1.2rem; margin-top: 1rem; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+    color: #004080;
+    font-weight: bold;
+  }
+  .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: left;
+    border-radius: 5px;
+    padding: 8px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 0 6px rgba(0,0,0,0.4);
+  }
+  .tooltip .tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+  }
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+  }
+  #header-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  #apply-array-btn {
+    white-space: nowrap;
+  }
+  #racial-traits {
+    margin-top: 0.5rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #ccc;
+    min-height: 4rem;
+    color: #333;
+  }
+  #racial-traits-title {
+    margin-top: 1.5rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+</style>
+</head>
+<body>
+
+<h1>Calculadora de Atributos con Raza y Bonus Racial</h1>
+
+<div id="header-container" style="margin-bottom:0.3rem;">
+  <p style="margin:0; flex-grow: 1;">Presupuesto total para repartir: <strong>32 puntos</strong></p>
+  <button id="apply-array-btn" type="button" title="Asignar valores sugeridos del array fijo" style="margin-left: auto;">
+    Aplicar valores del array fijo
+  </button>
+</div>
+
+<div>
+  <label for="race-select"><strong>Selecciona raza:</strong></label><br />
+  <select id="race-select" title="Selecciona la raza para asignar bonus y rasgos" style="width: 200px;">
+    <option value="ninguna" selected>Ninguna</option>
+    <option value="angel">Ángel</option>
+    <option value="custom">Personalizada</option>
+  </select>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Atributo</th>
+      <th>Valor elegido<br>(8 - 20)</th>
+      <th>Bonus racial<br>(-1 a 3)</th>
+      <th>Total (Valor + Bonus)</th>
+      <th>Bonificador</th>
+      <th>Coste desde 8</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="tooltip">Fuerza (FUE)
+        <span class="tooltiptext">Potencia física: combate cuerpo a cuerpo, levantar peso</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-fue" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-fue" disabled/></td>
+      <td id="total-fue">8</td>
+      <td id="mod-fue">-1</td>
+      <td id="cost-fue">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Agilidad (AGI)
+        <span class="tooltiptext">Destreza física: esquiva, sigilo, velocidad</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-agi" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-agi" disabled/></td>
+      <td id="total-agi">8</td>
+      <td id="mod-agi">-1</td>
+      <td id="cost-agi">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Resistencia (RES)
+        <span class="tooltiptext">Salud y aguante: fatiga, venenos, heridas</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-res" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-res" disabled/></td>
+      <td id="total-res">8</td>
+      <td id="mod-res">-1</td>
+      <td id="cost-res">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Psi (PSI)
+        <span class="tooltiptext">Razonamiento lógico y psiónica: cálculo, estrategias, poderes mentales</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-psi" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-psi" disabled/></td>
+      <td id="total-psi">8</td>
+      <td id="mod-psi">-1</td>
+      <td id="cost-psi">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Esencia (ESC)
+        <span class="tooltiptext">Vínculo con lo mágico y natural: conjuros, sentir magia, alquimia</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-esc" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-esc" disabled/></td>
+      <td id="total-esc">8</td>
+      <td id="mod-esc">-1</td>
+      <td id="cost-esc">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Voluntad (VOL)
+        <span class="tooltiptext">Firmeza espiritual y moral: milagros, resistir manipulación, mantener la calma</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-vol" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-vol" disabled/></td>
+      <td id="total-vol">8</td>
+      <td id="mod-vol">-1</td>
+      <td id="cost-vol">0</td>
+    </tr>
+    <tr>
+      <td><span class="tooltip">Carisma (CAR)
+        <span class="tooltiptext">Influencia social: liderazgo, persuasión, encanto</span>
+      </span></td>
+      <td><input type="number" min="8" max="20" step="1" value="8" id="attr-car" /></td>
+      <td><input type="number" min="-1" max="3" step="1" value="0" id="bonus-car" disabled/></td>
+      <td id="total-car">8</td>
+      <td id="mod-car">-1</td>
+      <td id="cost-car">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="total">Total de puntos gastados: <span id="total-cost">0</span>/32</p>
+
+<button id="reset-btn" type="button" style="margin-top: 1rem;">Resetear valores y raza</button>
+
+<div id="racial-traits-title">Rasgos raciales:</div>
+<div id="racial-traits">Ningún rasgo racial.</div>
+
+<script>
+  const costTable = {
+    8: 0, 9: 1, 10: 2, 11: 3, 12: 4,
+    13: 5, 14: 7, 15: 9, 16: 12,
+    17: 15, 18: 19, 19: 23, 20: 28
+  };
+
+  const attributes = ['fue', 'agi', 'res', 'psi', 'esc', 'vol', 'car'];
+  const maxPoints = 32;
+
+  const bonusMin = -1;
+  const bonusMax = 3;
+
+  // Razas, sus bonuses y rasgos (nombre: descripción)
+  const races = {
+    'ninguna': {
+      bonuses: {fue:0, agi:0, res:0, psi:0, esc:0, vol:0, car:0},
+      traits: "<strong>Ninguno:</strong> Sin rasgos especiales."
+    },
+    'angel': {
+      bonuses: {fue:0, agi:0, res:1, psi:0, esc:0, vol:2, car:0},
+      traits: "<strong>Alas etéreas:</strong> Permiten volar y resistir caídas.<br />" +
+              "<strong>Visión divina:</strong> Puede ver a través de ilusiones y oscuridad."
+    },
+    'custom': {
+      bonuses: {fue:0, agi:0, res:0, psi:0, esc:0, vol:0, car:0},
+      traits: "Raza personalizada. Puedes repartir hasta 3 puntos de bonus racial (o 4 si hay un -1)."
+    }
+  };
+
+  const raceSelect = document.getElementById('race-select');
+  const resetBtn = document.getElementById('reset-btn');
+  const totalCostDisplay = document.getElementById('total-cost');
+  const racialTraitsDiv = document.getElementById('racial-traits');
+  const applyArrayBtn = document.getElementById('apply-array-btn');
+
+  let lastValidValues = {};
+  let lastValidBonus = {};
+  
+  // Valores base sin bonificación, para mantener la edición independiente de la raza
+  let baseValues = {};
+
+  function getCost(value) {
+    return costTable[value] !== undefined ? costTable[value] : 0;
+  }
+
+  function getModifier(value) {
+    return Math.floor((value - 10) / 2);
+  }
+
+  function initializeValues() {
+    const defaultValues = {fue:8, agi:8, res:8, psi:8, esc:8, vol:8, car:8};
+
+    attributes.forEach(attr => {
+      baseValues[attr] = defaultValues[attr];
+      document.getElementById(`attr-${attr}`).value = defaultValues[attr];
+      lastValidValues[attr] = defaultValues[attr];
+      lastValidBonus[attr] = 0;
+    });
+    applyRaceBonuses(raceSelect.value);
+    updateAllRows();
+    updateTotalCost();
+    racialTraitsDiv.innerHTML = races['ninguna'].traits;
+  }
+
+  function updateRow(attr) {
+    const valInput = document.getElementById(`attr-${attr}`);
+    const bonusInput = document.getElementById(`bonus-${attr}`);
+    const costCell = document.getElementById(`cost-${attr}`);
+    const modCell = document.getElementById(`mod-${attr}`);
+    const totalCell = document.getElementById(`total-${attr}`);
+
+    let val = parseInt(valInput.value, 10);
+    if (isNaN(val)) val = 8;
+    let bonus = parseInt(bonusInput.value, 10);
+    if (isNaN(bonus)) bonus = 0;
+
+    const total = val + bonus;
+
+    costCell.textContent = getCost(val);
+    modCell.textContent = getModifier(total);
+    totalCell.textContent = total;
+
+    // Guardar valores válidos para revertir si hay error
+    lastValidValues[attr] = val;
+    lastValidBonus[attr] = bonus;
+  }
+
+  function updateAllRows() {
+    attributes.forEach(updateRow);
+  }
+
+  function updateTotalCost() {
+    let totalCost = 0;
+    attributes.forEach(attr => {
+      const valInput = document.getElementById(`attr-${attr}`);
+      let val = parseInt(valInput.value, 10);
+      if (isNaN(val)) val = 8;
+      totalCost += getCost(val);
+    });
+    totalCostDisplay.textContent = totalCost;
+
+    if (totalCost > maxPoints) {
+      totalCostDisplay.style.color = 'red';
+    } else {
+      totalCostDisplay.style.color = 'black';
+    }
+  }
+
+  // Aplicar bonificadores raciales sin cambiar valor base
+  function applyRaceBonuses(raceKey) {
+    const race = races[raceKey];
+    if (!race) return;
+
+    attributes.forEach(attr => {
+      const bonusInput = document.getElementById(`bonus-${attr}`);
+      if (raceKey === 'custom') {
+        bonusInput.disabled = false;
+        // Mantener lo que haya, no resetear bonus al activar custom
+      } else {
+        bonusInput.disabled = true;
+        bonusInput.value = race.bonuses[attr] || 0;
+        lastValidBonus[attr] = race.bonuses[attr] || 0;
+      }
+      updateRow(attr);
+    });
+    racialTraitsDiv.innerHTML = race.traits;
+    updateTotalCost();
+  }
+
+  // Validación valores base
+  attributes.forEach(attr => {
+    const valInput = document.getElementById(`attr-${attr}`);
+    const bonusInput = document.getElementById(`bonus-${attr}`);
+
+    valInput.addEventListener('input', () => {
+      let val = parseInt(valInput.value, 10);
+      if (isNaN(val)) {
+        valInput.value = lastValidValues[attr];
+        return;
+      }
+      if (val < 8) val = 8;
+      if (val > 20) val = 20;
+
+      valInput.value = val;
+
+      lastValidValues[attr] = val;
+      baseValues[attr] = val;
+
+      updateRow(attr);
+      updateTotalCost();
+    });
+
+    bonusInput.addEventListener('input', () => {
+      let bonus = parseInt(bonusInput.value, 10);
+      if (isNaN(bonus)) {
+        bonusInput.value = lastValidBonus[attr];
+        return;
+      }
+      if (bonus < bonusMin) bonus = bonusMin;
+      if (bonus > bonusMax) bonus = bonusMax;
+
+      bonusInput.value = bonus;
+      lastValidBonus[attr] = bonus;
+
+      updateRow(attr);
+      updateTotalCost();
+    });
+  });
+
+  // Al cambiar la raza, solo aplicar bonificaciones sin resetear valores base
+  raceSelect.addEventListener('change', () => {
+    applyRaceBonuses(raceSelect.value);
+  });
+
+  // Resetear valores y raza a "ninguna"
+  resetBtn.addEventListener('click', () => {
+    raceSelect.value = 'ninguna';
+    initializeValues();
+  });
+
+  // Botón para aplicar array fijo recomendado
+  applyArrayBtn.addEventListener('click', () => {
+    const fixedArray = [15, 14, 13, 13, 12, 10, 8];
+    fixedArray.forEach((val, i) => {
+      const attr = attributes[i];
+      baseValues[attr] = val;
+      const valInput = document.getElementById(`attr-${attr}`);
+      valInput.value = val;
+      lastValidValues[attr] = val;
+    });
+    applyRaceBonuses(raceSelect.value);
+    updateAllRows();
+    updateTotalCost();
+  });
+
+  // Inicializar la tabla con valores por defecto
+  initializeValues();
+</script>
+
+</body>
+</html>
